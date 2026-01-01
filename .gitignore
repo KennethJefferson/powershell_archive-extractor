@@ -1,0 +1,27 @@
+# PowerShell
+*.ps1xml
+*.psm1.bak
+
+# Logs
+*.log
+error.log
+error.log.*.tmp
+
+# Test archives (local testing)
+__TestArchives/
+
+# IDE
+.vscode/
+.idea/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
+
+# Temporary files
+*.tmp
+*.temp
+~$*

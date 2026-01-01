@@ -1,0 +1,32 @@
+I want to create a powershell application that scans a given directory for all archive files. Once there is an iterable of non-video files, the app wiill then create (up to) 10 parallel workers to extract archvies (can be specified at terminal via argument, but MAX is 10). All archives will be stored in a queue, when one worker is finished extracting an archive, it immeditately will being processing another archive.
+
+The environment will be Windows-based and the unrar tool (located at: "C:\MyTools\unrar") has already been added to the systems executable path. 
+
+---
+
+When the Archive Extractor uses unrar, it will always be extracted to the same folder as the archive, under the archive's name as a subfolder (using name of archive to extract to that subfolder after creation), the equivalent would be 'Extract to <archiveFileNameAsSubFolder>'.
+
+Passworded archives will be handled manually, write to the error.log the date and time, full file path of the archive file, 'Passworded archives will be manually handled by user, skipping...' write the same in console output in yellow letters.. Then the next immediate available worker will process the next archive in the queue.
+
+Multi-part archives will also be handled manually, write to the error.log the date and time, full file path of the archive file, 'Multi-part archives will be manually handled by user, skipping...' write the same in console output in yellow letters.. Then the next immediate available worker will process the next archive in the queue.
+
+If files already exist, write to the error.log the date and time, full file path of the archive file, 'Extracted file(s) already exist, skipping...' write the same in console output in yellow letters. Then the next immediate available worker will process the next archive in the queue.
+
+Corrupted archives – How should it report/recover? 
+Write to the error.log the date and time, full file path of the archive file, 'Archive may be corrupted, handle manually', write the same in console output in red letters.
+
+Insufficient disk space – Pre-check available space?
+Write to the error.log the date and time, full file path of the archive file, 'You are out of disk space, handle it', write the same in console output in red letters.
+
+Missing archive – Validate file exists before invoking unrar
+Write to the error.log the date and time, full file path of the archive file, 'You may be missing an archive file, handle manually', write the same in console output in red letters.
+
+Exit code interpretation – Map unrar's exit codes to meaningful error messages in error.log
+
+
+---
+
+error.log:
+error.log file will be created for all warnings and errors pertaining to this application. 
+
+Ask any clarifying questions
