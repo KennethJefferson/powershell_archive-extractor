@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-01-02
+
+### Fixed
+
+- Use 7z for all archive formats to prevent SFX (self-extracting archive) GUI popups
+- Worker count now capped to archive count (1 archive = 1 worker, not 4)
+- Single archive detection fixed by forcing array context on scanner results
+
+### Changed
+
+- Removed unrar dependency - 7z handles all formats including .rar
+- Simplified extraction tool routing (all formats use 7z)
+
 ## [1.0.0] - 2026-01-01
 
 ### Added

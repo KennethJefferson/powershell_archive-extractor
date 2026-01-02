@@ -180,7 +180,7 @@ $tempSyncHash = [hashtable]::Synchronized(@{
 
 # Scan for archives
 Write-Host "Scanning for archives..." -ForegroundColor Cyan
-$archives = Get-ArchiveFiles -Path $Path -Recurse:$Recurse -LogPath $LogPath -SyncHash $tempSyncHash
+$archives = @(Get-ArchiveFiles -Path $Path -Recurse:$Recurse -LogPath $LogPath -SyncHash $tempSyncHash)
 
 if ($archives.Count -eq 0) {
     Write-Host "No archives found to process." -ForegroundColor Yellow
@@ -200,13 +200,16 @@ $Queue = Initialize-ArchiveQueue -Archives $archives
 # Start progress monitor
 $progressJob = Start-ProgressMonitor -SyncHash $SyncHash -TotalCount $archives.Count
 
+# Cap worker count to archive count (no point having more workers than archives)
+$actualWorkers = [Math]::Max(1, [Math]::Min($Workers, $archives.Count))
+
 # Start worker pool
-Write-Host "Starting $Workers extraction worker(s)..." -ForegroundColor Cyan
+Write-Host "Starting $actualWorkers extraction worker(s)..." -ForegroundColor Cyan
 Write-Host ""
 
 $workerJobs = Start-ExtractionPool `
     -Queue $Queue `
-    -WorkerCount $Workers `
+    -WorkerCount $actualWorkers `
     -LogPath $LogPath `
     -SyncHash $SyncHash `
     -ScriptRoot $ScriptRoot

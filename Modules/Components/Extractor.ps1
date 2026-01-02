@@ -91,41 +91,20 @@ function Invoke-ArchiveExtraction {
         }
     }
 
-    # Determine extraction tool based on extension
-    $extension = $ArchiveInfo.Extension.ToLower()
-    $toolType = switch -Regex ($extension) {
-        '\.rar$'        { 'unrar' }
-        '\.r\d{2,}$'    { 'unrar' }
-        '\.zip$'        { '7z' }
-        '\.7z$'         { '7z' }
-        '\.zip\.\d{3}$' { '7z' }
-        '\.7z\.\d{3}$'  { '7z' }
-        '\.\d{3}$'      { '7z' }      # Default for numbered splits
-        default         { '7z' }
-    }
+    # Use 7z for ALL formats - it handles .rar, .zip, .7z, and SFX archives
+    # without executing self-extracting archives (safer than unrar)
+    $toolType = '7z'
+    $toolPath = $SyncHash.SevenZipPath
 
-    # Get full tool path from SyncHash
-    $toolPath = switch ($toolType) {
-        'unrar' { $SyncHash.UnrarPath }
-        '7z'    { $SyncHash.SevenZipPath }
-    }
-
-    # Build command arguments
-    $arguments = switch ($toolType) {
-        'unrar' {
-            # x = extract with paths, -y = assume yes, -o+ = overwrite
-            "x -y -o+ `"$archivePath`" `"$extractDir\`""
-        }
-        '7z' {
-            # x = extract with paths, -y = assume yes, -o = output directory
-            "x -y -o`"$extractDir`" `"$archivePath`""
-        }
-    }
+    # Build command arguments (fully silent, no prompts)
+    # x = extract with paths, -y = assume yes, -o = output directory
+    # -p = empty password (fail on encrypted without prompt), -bd = disable progress indicator
+    $cmdArgs = "x -y -bd -p `"-o$extractDir`" `"$archivePath`""
 
     # Execute extraction
     $processInfo = New-Object System.Diagnostics.ProcessStartInfo
     $processInfo.FileName = $toolPath
-    $processInfo.Arguments = $arguments
+    $processInfo.Arguments = $cmdArgs
     $processInfo.RedirectStandardOutput = $true
     $processInfo.RedirectStandardError = $true
     $processInfo.UseShellExecute = $false
